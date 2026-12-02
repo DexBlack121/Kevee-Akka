@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión · Këvee Akka{% endblock %}
+{% block contenido %}
+<section class="login">
+  <h1>Iniciar sesión</h1>
+  <form method="POST">
+    <label>Usuario</label>
+    <input type="text" name="user" required>
+
+    <label>Tipo de usuario</label>
+    <select name="rol" required style="width: 100%; padding: 10px 12px; margin-bottom: 14px; border: 1px solid #d4c8be; border-radius: 8px; background: #fff; font-family: inherit; font-size: 1rem;">
+      <option value="cliente" selected>Cliente</option>
+      <option value="administrador">Administrador</option>
+    </select>
+
+    <label>Contraseña</label>
+    <input type="password" name="pass" required>
+
+    <button class="btn" type="submit">Entrar</button>
+  </form>
+
+  <p style="margin-top: 16px; text-align: center; font-size: 0.95rem;">
+    ¿Eres cliente nuevo? <a href="{{ url_for('registro') }}" style="font-weight: 600; text-decoration: underline;">Crear cuenta</a>
+  </p>
+</section>
+{% endblock %}

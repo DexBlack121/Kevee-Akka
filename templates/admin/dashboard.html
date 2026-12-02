@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Admin · Café Oaxaca{% endblock %}
+{% block contenido %}
+<section class="admin">
+  <div class="admin-header">
+    <h1>Productos</h1>
+    <a href="{{ url_for('nuevo_producto') }}" class="btn">+ Nuevo producto</a>
+  </div>
+  <table class="tabla">
+    <thead>
+      <tr><th>Imagen</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for p in productos %}
+        <tr>
+          <td>{% if p.imagen %}<img src="{{ url_for('static', filename='img/productos/' + p.imagen) }}" class="mini">{% endif %}</td>
+          <td>{{ p.nombre }}</td>
+          <td>{{ p.categoria }}</td>
+          <td>${{ '%.2f'|format(p.precio) }}</td>
+          <td class="acciones">
+            <a href="{{ url_for('editar_producto', id=p.id) }}">Editar</a>
+            <form method="POST" action="{{ url_for('borrar_producto', id=p.id) }}" onsubmit="return confirm('¿Borrar?')">
+              <button class="link-danger">Borrar</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

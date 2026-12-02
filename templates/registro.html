@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Registro · Këvee Akka{% endblock %}
+{% block contenido %}
+<section class="login">
+  <h1>Crear cuenta</h1>
+  <form method="POST">
+    <label>Usuario</label>
+    <input type="text" name="user" required>
+
+    <label>Contraseña</label>
+    <input type="password" name="pass" required>
+
+    <label>Confirmar contraseña</label>
+    <input type="password" name="confirm_pass" required>
+
+    <button class="btn" type="submit">Registrarme</button>
+  </form>
+
+  <p style="margin-top: 16px; text-align: center; font-size: 0.95rem;">
+    ¿Ya tienes cuenta? <a href="{{ url_for('login') }}" style="font-weight: 600; text-decoration: underline;">Inicia sesión</a>
+  </p>
+</section>
+{% endblock %}

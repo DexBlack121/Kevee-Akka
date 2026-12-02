@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Usuarios registrados · Admin{% endblock %}
+{% block contenido %}
+<section class="admin-seccion" style="max-width: 950px; margin: 2rem auto; padding: 1.5rem;">
+  <h1>Usuarios registrados</h1>
+  <p style="margin-bottom: 1.5rem; opacity: 0.85;">
+    Consulta quiénes tienen cuenta en la página y restablece su contraseña si la olvidaron.
+  </p>
+
+  {% if usuarios %}
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,0.06);">
+        <thead>
+          <tr style="background: #3C2A21; color: #FFF8F0; text-align: left;">
+            <th style="padding: 12px 14px;">ID</th>
+            <th style="padding: 12px 14px;">Usuario</th>
+            <th style="padding: 12px 14px;">Fecha de registro</th>
+            <th style="padding: 12px 14px;">Restablecer contraseña</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in usuarios %}
+            <tr style="border-bottom: 1px solid #eee;">
+              <td style="padding: 12px 14px;">{{ u.id }}</td>
+              <td style="padding: 12px 14px; font-weight: 600;">{{ u.username }}</td>
+              <td style="padding: 12px 14px;">{{ u.creado.strftime('%Y-%m-%d %H:%M') if u.creado else '—' }}</td>
+              <td style="padding: 12px 14px;">
+                <form action="{{ url_for('reset_password_usuario', id=u.id) }}" method="POST" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                  <input
+                    type="password"
+                    name="nueva_pass"
+                    placeholder="Nueva contraseña"
+                    required
+                    minlength="4"
+                    style="padding: 7px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 0.9rem;"
+                  >
+                  <button
+                    type="submit"
+                    class="btn"
+                    style="padding: 7px 14px; font-size: 0.88rem; cursor: pointer;"
+                    onclick="return confirm('¿Restablecer la contraseña de {{ u.username }}?');"
+                  >
+                    Restablecer
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="vacio">Aún no hay usuarios registrados.</p>
+  {% endif %}
+
+  <div style="margin-top: 1.5rem;">
+    <a href="{{ url_for('dashboard') }}" class="btn-volver">← Volver al panel</a>
+  </div>
+</section>
+{% endblock %}

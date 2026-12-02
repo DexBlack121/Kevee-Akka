@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}Catálogo · Këvee Akka{% endblock %}
+
+{% block contenido %}
+<!-- 1. HERO CON FONDO -->
+<section class="hero-con-fondo">
+  <div class="hero-overlay">
+    <span class="etiqueta-hero">✨ Nuevo emprendimiento local</span>
+    <h1>Café artesanal de Oaxaca</h1>
+    <p>Productos hechos a mano con grano de la sierra oaxaqueña.</p>
+  </div>
+</section>
+
+<!-- 2. HISTORIA -->
+<section class="historia">
+  <div class="historia-contenido">
+    <span class="etiqueta">Nuestra Raíz</span>
+    <h2>El sabor de la Sierra Oaxaqueña</h2>
+    <p>En <strong>Këvee Akka</strong> nacimos del amor por la tierra y el café. Trabajamos de la mano con productores locales de las sierras de Oaxaca para traerte granos de especialidad, tostados artesanalmente y transformados en productos que endulzan tu vida. Cada taza cuenta una historia de esfuerzo, tradición y respeto por la naturaleza.</p>
+  </div>
+  <div class="historia-imagen">
+    <img src="{{ url_for('static', filename='img/banner.png') }}" alt="Café de Oaxaca" style="width: 100%; height: 400px; object-fit: cover; border-radius: 20px; box-shadow: var(--sombra-suave);">
+  </div>
+</section>
+
+<!-- 3. VALORES -->
+<section class="valores">
+  <div class="valor-card">
+    <div class="icono">🏔️</div>
+    <h3>100% Oaxaqueño</h3>
+    <p>Grano cultivado en las alturas de la sierra, respetando los ciclos de la tierra.</p>
+  </div>
+  <div class="valor-card">
+    <div class="icono">🤝</div>
+    <h3>Tueste Artesanal</h3>
+    <p>Cada lote se tuesta en pequeños volúmenes para garantizar la frescura de cada grano.</p>
+  </div>
+  <div class="valor-card">
+    <div class="icono">🌿</div>
+    <h3>Ingredientes Naturales</h3>
+    <p>Sin conservadores ni artificiales. Solo lo mejor de nuestra tierra.</p>
+  </div>
+</section>
+
+<!-- 4. CATÁLOGO -->
+<section class="catalogo" id="catalogo">
+  <h2>Nuestros productos</h2>
+  <div class="filtros">
+    <a href="{{ url_for('index') }}#catalogo" class="{{ 'activo' if not cat }}">Todos</a>
+    {% for c in categorias %}
+      <a href="{{ url_for('index', cat=c) }}#catalogo" class="{{ 'activo' if cat == c }}">{{ c }}</a>
+    {% endfor %}
+  </div>
+  <div class="grid-productos">
+    {% for p in productos %}
+      <div class="card">
+        <a href="{{ url_for('producto', id=p.id) }}">
+          {% if p.imagen %}
+            <img src="{{ url_for('static', filename='img/productos/' + p.imagen) }}" alt="{{ p.nombre }}">
+          {% else %}
+            <div class="sin-imagen">Sin imagen</div>
+          {% endif %}
+        </a>
+        <div class="card-body">
+          <h3>{{ p.nombre }}</h3>
+          <p class="precio">${{ '%.2f'|format(p.precio) }}</p>
+          <a href="{{ url_for('producto', id=p.id) }}" class="btn">Ver más</a>
+        </div>
+      </div>
+    {% else %}
+      <p class="vacio">Aún no hay productos. ¡Agrega el primero desde el admin!</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 5. CONTACTO / MAYOREO Y REDES SOCIALES -->
+<section class="newsletter">
+  <div class="newsletter-texto">
+    <h2>¿Buscas mayoreo o un pedido especial?</h2>
+    <p>Déjanos tu correo y cuéntanos qué necesitas. Te responderemos con gusto para llevar el sabor de Oaxaca a tu negocio o evento.</p>
+
+    <div class="redes-sociales" aria-label="Redes sociales de Këvee Akka" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
+      <a href="https://www.facebook.com/TU_PAGINA_AQUI"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="red-link"
+         aria-label="Facebook de Këvee Akka"
+         style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background-color: #3C2A21; color: #FFF8F0; text-decoration: none; font-weight: 600; font-size: 0.95rem;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/>
+        </svg>
+        <span>Facebook</span>
+      </a>
+
+      <a href="https://www.instagram.com/TU_USUARIO_AQUI"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="red-link"
+         aria-label="Instagram de Këvee Akka"
+         style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background-color: #3C2A21; color: #FFF8F0; text-decoration: none; font-weight: 600; font-size: 0.95rem;">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.5A4.25 4.25 0 0 0 3.5 7.75v8.5A4.25 4.25 0 0 0 7.75 20.5h8.5a4.25 4.25 0 0 0 4.25-4.25v-8.5A4.25 4.25 0 0 0 16.25 3.5h-8.5zm4.25 3.25a5.25 5.25 0 1 1 0 10.5 5.25 5.25 0 0 1 0-10.5zm0 1.5a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5zm5.5-2.13a1.13 1.13 0 1 1 0 2.26 1.13 1.13 0 0 1 0-2.26z"/>
+        </svg>
+        <span>Instagram</span>
+      </a>
+    </div>
+  </div>
+
+  <form class="newsletter-form" action="{{ url_for('guardar_sugerencia') }}" method="POST">
+    <input type="email" name="email" placeholder="Tu correo electrónico" required>
+    <button type="submit">Enviar</button>
+  </form>
+</section>
+
+<!-- 5B. SUGERENCIAS Y COMENTARIOS (FORMSPREE + BASE DE DATOS) -->
+<section id="sugerencias" style="max-width: 1100px; margin: 2rem auto 4rem; padding: 2.5rem; background: var(--bg-card); border-radius: 24px; border: 1px solid rgba(212, 184, 149, 0.45); box-shadow: var(--sombra-suave);">
+  <div style="margin-bottom: 1.5rem;">
+    <span class="etiqueta">Tu opinión importa</span>
+    <h2 style="font-family: var(--fuente-titulos); font-size: 2.2rem; color: var(--cafe-medio); margin-bottom: 0.4rem;">Sugerencias y comentarios</h2>
+    <p style="color: var(--cafe-oscuro); font-size: 1.05rem;">
+      Cuéntanos qué te parece la página o déjanos un comentario sobre alguno de nuestros productos.
+    </p>
+  </div>
+
+  <form id="form-sugerencias-correo"
+        action="{{ formspree_url }}"
+        method="POST"
+        style="display: flex; flex-direction: column; gap: 1rem;">
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
+      <div>
+        <label for="sug-email" style="display: block; font-weight: 600; margin-bottom: 6px; color: var(--cafe-oscuro);">
+          Tu correo electrónico
+        </label>
+        <input type="email"
+               id="sug-email"
+               name="email"
+               required
+               placeholder="tu-correo@ejemplo.com"
+               style="width: 100%; padding: 0.85rem 1.1rem; border: 1px solid var(--arena); border-radius: 12px; font-family: inherit; font-size: 1rem; color: var(--cafe-oscuro); background: #fff;">
+      </div>
+
+      <div>
+        <label for="sug-asunto" style="display: block; font-weight: 600; margin-bottom: 6px; color: var(--cafe-oscuro);">
+          ¿Sobre qué es tu comentario?
+        </label>
+        <select id="sug-asunto"
+                name="asunto_producto"
+                required
+                style="width: 100%; padding: 0.85rem 1.1rem; border: 1px solid var(--arena); border-radius: 12px; font-family: inherit; font-size: 1rem; color: var(--cafe-oscuro); background: #fff;">
+          <option value="La página en general" selected>La página en general</option>
+          {% for prod in productos %}
+            <option value="Producto: {{ prod.nombre }}">Producto: {{ prod.nombre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label for="sug-mensaje" style="display: block; font-weight: 600; margin-bottom: 6px; color: var(--cafe-oscuro);">
+        Sugerencia o comentario
+      </label>
+      <textarea id="sug-mensaje"
+                name="mensaje"
+                rows="4"
+                required
+                placeholder="Escribe aquí tu sugerencia sobre la tienda o tu opinión sobre el producto..."
+                style="width: 100%; padding: 0.85rem 1.1rem; border: 1px solid var(--arena); border-radius: 12px; font-family: inherit; font-size: 1rem; color: var(--cafe-oscuro); background: #fff; resize: vertical;"></textarea>
+    </div>
+
+    <div>
+      <button type="submit" class="btn" style="margin-top: 0.25rem; padding: 0.85rem 2rem; font-size: 1rem;">
+        Enviar comentario
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- 6. SEPARADOR ONDULADO -->
+<div class="separador-onda">
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+    <path d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" fill="#3C2A21"></path>
+  </svg>
+</div>
+{% endblock %}

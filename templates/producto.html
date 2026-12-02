@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ p.nombre }} · Café Oaxaca{% endblock %}
+
+{% block contenido %}
+<section class="detalle">
+  <div class="detalle-img">
+    {% if p.imagen %}
+      <img src="{{ url_for('static', filename='img/productos/' + p.imagen) }}" alt="{{ p.nombre }}">
+    {% else %}
+      <div class="sin-imagen">Sin imagen</div>
+    {% endif %}
+  </div>
+  <div class="detalle-info">
+    <span class="tag">{{ p.categoria }}</span>
+    <h1>{{ p.nombre }}</h1>
+    <p class="precio">${{ '%.2f'|format(p.precio) }}</p>
+    <p>{{ p.descripcion }}</p>
+    <button type="button"
+            class="btn btn-agregar"
+            data-id="{{ p.id }}"
+            data-nombre="{{ p.nombre|e }}"
+            data-precio="{{ p.precio }}"
+            data-imagen="{{ url_for('static', filename='img/productos/' + p.imagen) if p.imagen else '' }}">
+      Añadir al carrito
+    </button>
+    <a href="{{ url_for('index') }}#catalogo" class="btn-volver">← Volver al catálogo</a>
+  </div>
+</section>
+{% endblock %}

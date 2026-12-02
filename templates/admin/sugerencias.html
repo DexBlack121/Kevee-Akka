@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Buzón · Admin{% endblock %}
+{% block contenido %}
+<section class="admin">
+  <div class="admin-header">
+    <h1>Buzón de Sugerencias y Correos</h1>
+  </div>
+  <table class="tabla">
+    <thead>
+      <tr><th>Fecha</th><th>Correo Electrónico</th><th>Mensaje</th></tr>
+    </thead>
+    <tbody>
+      {% for s in sugerencias %}
+        <tr>
+          <td>{{ s.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td><a href="mailto:{{ s.email }}">{{ s.email }}</a></td>
+          <td>{{ s.mensaje if s.mensaje else '-' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" style="text-align: center; padding: 2rem;">Aún no hay mensajes.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

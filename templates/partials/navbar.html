@@ -1,0 +1,28 @@
+<nav class="navbar">
+  <a href="{{ url_for('index') }}" class="logo">
+    <img src="{{ url_for('static', filename='img/kevee_akka.png') }}" alt="Këvee Akka" class="logo-img">
+    <span class="logo-texto" style="white-space: nowrap;">Këvee Akka</span>
+  </a>
+  
+  <form action="{{ url_for('index') }}#catalogo" method="GET" class="buscador">
+    <input type="text" name="q" placeholder="Buscar producto..." value="{{ request.args.get('q', '') }}">
+    <button type="submit">🔍</button>
+  </form>
+  
+  <ul class="nav-links">
+    <li><a href="{{ url_for('index') }}#catalogo">Catálogo</a></li>
+    {% if current_user.is_authenticated %}
+      {% if current_user.rol == 'administrador' %}
+        <li><a href="{{ url_for('dashboard') }}" style="color: var(--verde-oscuro); font-weight: bold;">Admin</a></li>
+        <li><a href="{{ url_for('admin_pedidos') }}">Pedidos</a></li>
+        <li><a href="{{ url_for('admin_sugerencias') }}">Buzón</a></li>
+        <li><a href="{{ url_for('admin_usuarios') }}">Usuarios</a></li>
+      {% else %}
+        <li><span style="font-weight: 600;">Hola, {{ current_user.username }}</span></li>
+      {% endif %}
+      <li><a href="{{ url_for('logout') }}">Salir</a></li>
+    {% else %}
+      <li><a href="{{ url_for('login') }}">Iniciar sesión</a></li>
+    {% endif %}
+  </ul>
+</nav>
