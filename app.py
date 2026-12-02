@@ -102,26 +102,31 @@ def obtener_ip_local():
     return ip
 
 
+def obtener_url_app(puerto=5000):
+    url_publica = (os.getenv('PUBLIC_URL') or '').strip()
+    if url_publica:
+        return url_publica.rstrip('/')
+    return f"http://{obtener_ip_local()}:{puerto}"
+
+
 def mostrar_acceso_movil(puerto=5000):
-    mi_ip = obtener_ip_local()
-    url_local = f"http://{mi_ip}:{puerto}"
+    url_destino = obtener_url_app(puerto)
 
     print("\n" + "=" * 50)
-    print(f"🚀 Servidor corriendo en: {url_local}")
+    print(f"🚀 URL configurada para QR: {url_destino}")
     print("=" * 50)
 
     qr = qrcode.QRCode()
-    qr.add_data(url_local)
+    qr.add_data(url_destino)
     qr.make(fit=True)
 
-    print("\n📸 Escanea este código QR desde tu celular (misma red Wi-Fi):\n")
+    print("\n📸 Escanea este código QR desde tu celular:\n")
     qr.print_ascii(invert=True)
-    print(f"\n🔗 Link directo: {url_local}\n")
+    print(f"\n🔗 Link directo: {url_destino}\n")
 
 
 def generar_qr_archivo(puerto=5000, nombre_archivo="qr_acceso.png"):
-    mi_ip = obtener_ip_local()
-    url_local = f"http://{mi_ip}:{puerto}"
+    url_destino = obtener_url_app(puerto)
 
     carpeta_static = app.static_folder or "static"
     os.makedirs(carpeta_static, exist_ok=True)
@@ -133,12 +138,12 @@ def generar_qr_archivo(puerto=5000, nombre_archivo="qr_acceso.png"):
         box_size=10,
         border=4,
     )
-    qr.add_data(url_local)
+    qr.add_data(url_destino)
     qr.make(fit=True)
 
     img = qr.make_image(fill_color="black", back_color="white")
     img.save(ruta_archivo)
-    print(f"🖼️ QR guardado en: {ruta_archivo} -> {url_local}")
+    print(f"🖼️ QR guardado en: {ruta_archivo} -> {url_destino}")
 
 
 def _calcular_total_carrito(carrito):
@@ -183,70 +188,123 @@ def _obtener_token_paypal():
 
 
 def enviar_factura_correo(pedido, cliente_info, items_carrito, metodo_pago="PayPal"):
-    formspree_url = (os.getenv('FORMSPREE_FACTURA_URL') or '').strip()
-    if not formspree_url:
-        print(f"[Factura #{pedido.id}] Omitida: falta FORMSPREE_FACTURA_URL en .env.")
+    api_key = (os.getenv('BREVO_API_KEY') or '').strip()
+    sender_email = (os.getenv('BREVO_SENDER_EMAIL') or '').strip()
+
+    if not api_key or not sender_email:
+        print(f"[Factura #{pedido.id}] Omitida: faltan BREVO_API_KEY o BREVO_SENDER_EMAIL.")
         return False
 
     nombre_cliente = (cliente_info.get('nombre') or 'Cliente').strip()
-    correo_cliente = (cliente_info.get('email') or 'No especificado').strip()
+    correo_cliente = (cliente_info.get('email') or '').strip()
     telefono_cliente = (cliente_info.get('telefono') or 'No especificado').strip()
     direccion_cliente = (cliente_info.get('direccion') or 'No especificada').strip()
     fecha_emision = datetime.now().strftime('%d/%m/%Y %H:%M')
 
-    lineas_productos = []
+    if not correo_cliente or "@" not in correo_cliente:
+        print(f"[Factura #{pedido.id}] Omitida: correo de cliente inválido ('{correo_cliente}').")
+        return False
+
+    filas_html = []
     for item in items_carrito:
-        nombre = item.get('nombre', 'Producto')
+        nombre_prod = str(item.get('nombre', 'Producto'))
         cantidad = int(item.get('cantidad', 1))
         precio = float(item.get('precio', 0))
         subtotal = cantidad * precio
-        lineas_productos.append(f"- {cantidad}x {nombre} (${precio:,.2f} c/u) = ${subtotal:,.2f} MXN")
+        filas_html.append(
+            f"<tr>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #eadfd5;color:#2b1d14;'>{nombre_prod}</td>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #eadfd5;text-align:center;color:#2b1d14;'>{cantidad}</td>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #eadfd5;text-align:right;color:#2b1d14;'>${precio:,.2f}</td>"
+            f"<td style='padding:10px 8px;border-bottom:1px solid #eadfd5;text-align:right;font-weight:bold;color:#4a2c18;'>${subtotal:,.2f} MXN</td>"
+            f"</tr>"
+        )
 
-    resumen_texto = (
-        f"FACTURA / COMPROBANTE DE COMPRA #{pedido.id} · Këvee Akka\n"
-        f"Fecha: {fecha_emision}\n"
-        f"Estado: {pedido.estado}\n"
-        f"Método de pago: {metodo_pago}\n\n"
-        f"DATOS DEL CLIENTE:\n"
-        f"Nombre: {nombre_cliente}\n"
-        f"Correo: {correo_cliente}\n"
-        f"Teléfono: {telefono_cliente}\n"
-        f"Dirección: {direccion_cliente}\n\n"
-        f"PRODUCTOS:\n" + "\n".join(lineas_productos) + "\n\n"
-        f"TOTAL PAGADO: ${float(pedido.total):,.2f} MXN"
+    filas_str = "".join(filas_html) or (
+        f"<tr><td colspan='4' style='padding:10px;color:#5c4435;'>Pedido #{pedido.id}</td></tr>"
     )
 
+    html_content = f"""
+    <!DOCTYPE html>
+    <html lang="es">
+    <body style="margin:0;padding:24px;background-color:#f6f1eb;font-family:Segoe UI,Arial,sans-serif;color:#2b1d14;">
+      <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e2d3c3;">
+        <div style="background:linear-gradient(135deg,#2b1d14,#5c3a21);padding:24px;text-align:center;color:#fff8f0;">
+          <h1 style="margin:0;font-size:26px;letter-spacing:1px;">Këvee Akka</h1>
+          <p style="margin:6px 0 0;font-size:13px;opacity:0.9;">Comprobante de Compra · Folio #{pedido.id}</p>
+        </div>
+
+        <div style="padding:24px;">
+          <p style="margin-top:0;font-size:15px;">Hola <strong>{nombre_cliente}</strong>, gracias por tu preferencia. Aquí tienes el detalle de tu pedido:</p>
+
+          <div style="background:#fbf7f2;border:1px solid #ece0d3;border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;line-height:1.6;">
+            <div><strong>Fecha:</strong> {fecha_emision}</div>
+            <div><strong>Método de pago:</strong> {metodo_pago}</div>
+            <div><strong>Estado:</strong> {pedido.estado}</div>
+            <div><strong>Teléfono:</strong> {telefono_cliente}</div>
+            <div><strong>Dirección de entrega:</strong> {direccion_cliente}</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px;">
+            <thead>
+              <tr style="background:#f3e9de;color:#2b1d14;">
+                <th style="padding:10px 8px;text-align:left;">Producto</th>
+                <th style="padding:10px 8px;text-align:center;">Cant.</th>
+                <th style="padding:10px 8px;text-align:right;">Precio</th>
+                <th style="padding:10px 8px;text-align:right;">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filas_str}
+            </tbody>
+          </table>
+
+          <div style="text-align:right;font-size:18px;font-weight:bold;color:#2b1d14;padding-top:8px;border-top:2px solid #2b1d14;">
+            Total: ${float(pedido.total):,.2f} MXN
+          </div>
+
+          <p style="margin:24px 0 0;font-size:12px;color:#7a6252;text-align:center;">
+            Këvee Akka · Café artesanal y sabores de origen
+          </p>
+        </div>
+      </div>
+    </body>
+    </html>
+    """
+
     payload = {
-        "_subject": f"Nueva compra #{pedido.id} · {nombre_cliente} (${float(pedido.total):,.2f} MXN)",
-        "email": correo_cliente,
-        "folio_pedido": f"#{pedido.id}",
-        "fecha": fecha_emision,
-        "cliente": nombre_cliente,
-        "telefono": telefono_cliente,
-        "direccion": direccion_cliente,
-        "metodo_pago": metodo_pago,
-        "estado": pedido.estado,
-        "total": f"${float(pedido.total):,.2f} MXN",
-        "detalle_factura": resumen_texto,
+        "sender": {
+            "name": "Këvee Akka",
+            "email": sender_email,
+        },
+        "to": [
+            {
+                "email": correo_cliente,
+                "name": nombre_cliente,
+            }
+        ],
+        "subject": f"Tu comprobante de compra #{pedido.id} · Këvee Akka",
+        "htmlContent": html_content,
     }
 
     try:
         resp = requests.post(
-            formspree_url,
+            "https://api.brevo.com/v3/smtp/email",
             headers={
-                "Accept": "application/json",
-                "Content-Type": "application/json",
+                "accept": "application/json",
+                "api-key": api_key,
+                "content-type": "application/json",
             },
             json=payload,
             timeout=15,
         )
         if resp.ok:
-            print(f"[Factura #{pedido.id}] Enviada vía Formspree correctamente.")
+            print(f"[Factura #{pedido.id}] Enviada por Brevo a {correo_cliente}.")
             return True
-        print(f"[Factura #{pedido.id}] Formspree respondió ({resp.status_code}): {resp.text}")
+        print(f"[Factura #{pedido.id}] Brevo respondió ({resp.status_code}): {resp.text}")
         return False
     except Exception as e:
-        print(f"[Factura #{pedido.id}] Error al conectar con Formspree: {e}")
+        print(f"[Factura #{pedido.id}] Error al conectar con Brevo: {e}")
         return False
 
 
